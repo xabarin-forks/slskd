@@ -222,8 +222,32 @@ namespace slskd.Search
         public void Update(Search search)
         {
             using var context = ContextFactory.CreateDbContext();
-            context.Update(search);
-            context.SaveChanges();
+
+            try
+            {
+                context.Update(search);
+                context.SaveChanges();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // the detached Update can fail with "0 rows affected" when a concurrent
+                // write has modified the row since the entity was last read. fall back to
+                // a read-modify-write cycle which always sees the current row state.
+                context.ChangeTracker.Clear();
+
+                var existing = context.Searches.Find(search.Id);
+
+                if (existing != null)
+                {
+                    context.Entry(existing).CurrentValues.SetValues(search);
+                }
+                else
+                {
+                    context.Add(search);
+                }
+
+                context.SaveChanges();
+            }
         }
 
         /// <summary>

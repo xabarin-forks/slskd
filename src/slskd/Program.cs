@@ -87,6 +87,7 @@ namespace slskd
     using slskd.Shares;
     using slskd.Telemetry;
     using slskd.Transfers;
+    using slskd.Transfers.API;
     using slskd.Transfers.Downloads;
     using slskd.Transfers.Uploads;
     using slskd.Users;
@@ -1110,6 +1111,7 @@ namespace slskd
                 endpoints.MapHub<ApplicationHub>("/hub/application");
                 endpoints.MapHub<LogsHub>("/hub/logs");
                 endpoints.MapHub<SearchHub>("/hub/search");
+                endpoints.MapHub<TransferHub>("/hub/transfers");
                 endpoints.MapHub<RelayHub>("/hub/relay");
 
                 endpoints.MapControllers();

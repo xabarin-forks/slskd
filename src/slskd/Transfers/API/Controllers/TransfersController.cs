@@ -246,6 +246,19 @@ namespace slskd.Transfers.API
                 return BadRequest("One or more records in the request are null");
             }
 
+            // validate that all destination paths, if specified, are within the configured downloads directory
+            var downloadsDirectory = System.IO.Path.GetFullPath(OptionsSnapshot.Value.Directories.Downloads);
+
+            foreach (var request in requests.Where(r => !string.IsNullOrEmpty(r.Destination)))
+            {
+                var resolvedDestination = System.IO.Path.GetFullPath(request.Destination);
+
+                if (!resolvedDestination.StartsWith(downloadsDirectory, StringComparison.OrdinalIgnoreCase))
+                {
+                    return BadRequest($"Destination path '{request.Destination}' is not within the configured downloads directory");
+                }
+            }
+
             if (!DownloadRequestLimiter.Wait(0))
             {
                 return StatusCode(429, "Only one concurrent operation is permitted. Wait until the previous request completes");
@@ -253,7 +266,7 @@ namespace slskd.Transfers.API
 
             try
             {
-                var (enqueued, failed) = await Transfers.Downloads.EnqueueAsync(username, requests.Select(r => (r.Filename, r.Size)));
+                var (enqueued, failed) = await Transfers.Downloads.EnqueueAsync(username, requests.Select(r => (r.Filename, r.Size, r.Destination)));
 
                 return StatusCode(201, new { Enqueued = enqueued, Failed = failed });
             }

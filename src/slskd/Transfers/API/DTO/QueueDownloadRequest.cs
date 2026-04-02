@@ -46,5 +46,12 @@ namespace slskd.Transfers.API
         ///     Gets or sets the size of the file.
         /// </summary>
         public long Size { get; set; }
+
+        /// <summary>
+        ///     Gets or sets an optional destination directory for the downloaded file. When set, the file is saved to
+        ///     this directory using only the last segment of the remote filename, skipping the default remote-path-mirroring
+        ///     subfolder structure. Must be within the configured downloads directory.
+        /// </summary>
+        public string Destination { get; set; }
     }
 }

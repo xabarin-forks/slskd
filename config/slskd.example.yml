@@ -43,6 +43,7 @@
 # directories:
 #   incomplete: ~
 #   downloads: ~
+#   flatten_downloads: false # save downloads without mirroring remote folder structure
 # shares:
 #   directories:
 #     - ~

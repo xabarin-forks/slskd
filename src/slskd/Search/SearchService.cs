@@ -222,8 +222,32 @@ namespace slskd.Search
         public void Update(Search search)
         {
             using var context = ContextFactory.CreateDbContext();
-            context.Update(search);
-            context.SaveChanges();
+
+            try
+            {
+                context.Update(search);
+                context.SaveChanges();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // the detached Update can fail with "0 rows affected" when a concurrent
+                // write has modified the row since the entity was last read. fall back to
+                // a read-modify-write cycle which always sees the current row state.
+                context.ChangeTracker.Clear();
+
+                var existing = context.Searches.Find(search.Id);
+
+                if (existing != null)
+                {
+                    context.Entry(existing).CurrentValues.SetValues(search);
+                }
+                else
+                {
+                    context.Add(search);
+                }
+
+                context.SaveChanges();
+            }
         }
 
         /// <summary>
@@ -242,6 +266,10 @@ namespace slskd.Search
             CancellationTokens.TryAdd(id, cancellationTokenSource);
 
             var rateLimiter = new RateLimiter(250);
+
+            // serialize all database updates for this search to prevent DbUpdateConcurrencyException
+            // when stateChanged, responseReceived, and finalization callbacks race
+            var updateLock = new object();
 
             // initialize the search record, save it to the database, and broadcast the creation
             // we do this so the UI has some feedback to show to the user that we've gotten their request
@@ -281,8 +309,11 @@ namespace slskd.Search
                         // transition to Completed. if for some reason something goes wrong, we won't see the final Completed
                         // transition, we should instead see the task below throw, in which case it will become
                         // faulted and we'll set the Completed flag manually in the catch block
-                        search = search.WithSoulseekSearch(args.Search);
-                        Update(search);
+                        lock (updateLock)
+                        {
+                            search = search.WithSoulseekSearch(args.Search);
+                            Update(search);
+                        }
 
                         SearchHub.BroadcastUpdateAsync(search);
 
@@ -293,11 +324,14 @@ namespace slskd.Search
                         // note: this is rate limited, but has the potential to update the database every 250ms (or whatever the
                         // interval is set to) for the duration of the search. any issues with disk i/o or performance while searches
                         // are running should investigate this as a cause
-                        search.ResponseCount = args.Search.ResponseCount;
-                        search.FileCount = args.Search.FileCount;
-                        search.LockedFileCount = args.Search.LockedFileCount;
+                        lock (updateLock)
+                        {
+                            search.ResponseCount = args.Search.ResponseCount;
+                            search.FileCount = args.Search.FileCount;
+                            search.LockedFileCount = args.Search.LockedFileCount;
 
-                        Update(search);
+                            Update(search);
+                        }
 
                         // note that we're not actually doing anything with the response here, that's happening in the
                         // response handler. we're only updating counts here.
@@ -324,7 +358,11 @@ namespace slskd.Search
                         try
                         {
                             var soulseekSearch = await soulseekSearchTask;
-                            search = search.WithSoulseekSearch(soulseekSearch);
+
+                            lock (updateLock)
+                            {
+                                search = search.WithSoulseekSearch(soulseekSearch);
+                            }
 
                             Log.Debug("Search for '{Query}' ended normally (id: {Id})", query, id);
                         }
@@ -346,19 +384,22 @@ namespace slskd.Search
                             }
                         }
 
-                        // it shouldn't be possible for this to happen, as the StateChanged callback is called before the
-                        // SearchAsync() method returns, and we will have already updated the record at that time. if for
-                        // some extremely odd reason that doesn't happen, make sure the record is persisted the final time
-                        // with the Completed flag set to avoid it getting "stuck"
-                        if (!search.State.HasFlag(SearchStates.Completed))
+                        lock (updateLock)
                         {
-                            search.State |= SearchStates.Completed;
+                            // it shouldn't be possible for this to happen, as the StateChanged callback is called before the
+                            // SearchAsync() method returns, and we will have already updated the record at that time. if for
+                            // some extremely odd reason that doesn't happen, make sure the record is persisted the final time
+                            // with the Completed flag set to avoid it getting "stuck"
+                            if (!search.State.HasFlag(SearchStates.Completed))
+                            {
+                                search.State |= SearchStates.Completed;
+                            }
+
+                            search.EndedAt = DateTime.UtcNow;
+                            search.Responses = responses.Select(r => Response.FromSoulseekSearchResponse(r));
+
+                            Update(search);
                         }
-
-                        search.EndedAt = DateTime.UtcNow;
-                        search.Responses = responses.Select(r => Response.FromSoulseekSearchResponse(r));
-
-                        Update(search);
 
                         // zero responses before broadcasting, as we don't want to blast this
                         // data out over the SignalR socket

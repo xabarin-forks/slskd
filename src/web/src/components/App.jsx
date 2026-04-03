@@ -8,6 +8,7 @@ import * as session from '../lib/session';
 import { isPassthroughEnabled } from '../lib/token';
 import AppContext from './AppContext';
 import Browse from './Browse/Browse';
+import Buddies from './Buddies/Buddies';
 import Chat from './Chat/Chat';
 import LoginForm from './LoginForm';
 import Rooms from './Rooms/Rooms';
@@ -411,6 +412,12 @@ class App extends Component {
                     Users
                   </Menu.Item>
                 </Link>
+                <Link to={`${urlBase}/buddies`}>
+                  <Menu.Item>
+                    <Icon name="heart" />
+                    Buddies
+                  </Menu.Item>
+                </Link>
                 <Link to={`${urlBase}/browse`}>
                   <Menu.Item>
                     <Icon name="folder open" />
@@ -572,6 +579,12 @@ class App extends Component {
                     path={`${urlBase}/users`}
                     render={(props) =>
                       this.withTokenCheck(<Users {...props} />)
+                    }
+                  />
+                  <Route
+                    path={`${urlBase}/buddies`}
+                    render={(props) =>
+                      this.withTokenCheck(<Buddies {...props} />)
                     }
                   />
                   <Route

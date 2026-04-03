@@ -43,6 +43,7 @@ namespace slskd.Transfers.Downloads
     using System.Net;
     using System.Threading;
     using System.Threading.Tasks;
+    using Microsoft.AspNetCore.SignalR;
     using Microsoft.EntityFrameworkCore;
     using Serilog;
     using slskd.Events;
@@ -164,7 +165,8 @@ namespace slskd.Transfers.Downloads
             FileService fileService,
             IRelayService relayService,
             IFTPService ftpClient,
-            EventBus eventBus)
+            EventBus eventBus,
+            IHubContext<API.TransferHub> transferHub)
         {
             Client = soulseekClient;
             OptionsMonitor = optionsMonitor;
@@ -173,6 +175,7 @@ namespace slskd.Transfers.Downloads
             FTP = ftpClient;
             Relay = relayService;
             EventBus = eventBus;
+            TransferHub = transferHub;
 
             Clock.EveryMinute += (_, _) => Task.Run(() => CleanupEnqueueSemaphoresAsync());
         }
@@ -204,6 +207,7 @@ namespace slskd.Transfers.Downloads
         private ILogger Log { get; } = Serilog.Log.ForContext<DownloadService>();
         private IOptionsMonitor<Options> OptionsMonitor { get; }
         private EventBus EventBus { get; }
+        private IHubContext<API.TransferHub> TransferHub { get; }
 
         /// <summary>
         ///     Allow only one enqueue operation for a given user at a time. Entries are added on the fly if they
@@ -475,6 +479,8 @@ namespace slskd.Transfers.Downloads
                             with a State that includes the Completed flag, else it remain "stuck" on the UI
                         */
                         context.SaveChanges();
+
+                        _ = TransferHub.Clients.All.SendAsync("ENQUEUED", transfer);
 
                         Log.Debug("Scheduling Task for enqueue of {Filename} from {Username}", file.Filename, username);
 
@@ -968,8 +974,8 @@ namespace slskd.Transfers.Downloads
                                 transfer.EnqueuedAt ??= DateTime.UtcNow;
                             }
 
-                            // todo: broadcast
                             SynchronizedUpdate(transfer, semaphore: updateSyncRoot, cancellationToken: cancellationToken);
+                            _ = TransferHub.Clients.All.SendAsync("UPDATE", transfer);
                         }
                         finally
                         {
@@ -1000,6 +1006,8 @@ namespace slskd.Transfers.Downloads
                                     context.Transfers.Where(t => t.Id == transfer.Id).ExecuteUpdate(setter => setter
                                         .SetProperty(t => t.BytesTransferred, transfer.BytesTransferred)
                                         .SetProperty(t => t.AverageSpeed, transfer.AverageSpeed));
+
+                                    _ = TransferHub.Clients.All.SendAsync("PROGRESS", transfer);
                                 }
                                 finally
                                 {
@@ -1049,8 +1057,8 @@ namespace slskd.Transfers.Downloads
                 // over the top of the transfer record, then persist it
                 transfer = transfer.WithSoulseekTransfer(completedTransfer);
 
-                // todo: broadcast to signalr hub
                 SynchronizedUpdate(transfer, semaphore: updateSyncRoot, cancellationToken: CancellationToken.None);
+                _ = TransferHub.Clients.All.SendAsync("COMPLETED", transfer);
 
                 Log.Debug("Successfully updated Transfer for {Filename} from {Username} (state: {State}, progress: {Progress})", transfer.Filename, transfer.Username, transfer.State, transfer.PercentComplete);
 
@@ -1139,8 +1147,8 @@ namespace slskd.Transfers.Downloads
 
                 TryFail(transfer.Id, exception: ex);
 
-                // todo: broadcast
                 SynchronizedUpdate(transfer, semaphore: updateSyncRoot, cancellationToken: CancellationToken.None);
+                _ = TransferHub.Clients.All.SendAsync("FAILED", transfer);
 
                 throw;
             }
@@ -1150,8 +1158,8 @@ namespace slskd.Transfers.Downloads
 
                 TryFail(transfer.Id, exception: ex);
 
-                // todo: broadcast
                 SynchronizedUpdate(transfer, semaphore: updateSyncRoot, cancellationToken: CancellationToken.None);
+                _ = TransferHub.Clients.All.SendAsync("FAILED", transfer);
 
                 throw;
             }

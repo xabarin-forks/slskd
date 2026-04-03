@@ -297,9 +297,10 @@ namespace slskd.Search
 
                 searchBroadcasted = true;
 
-                // initialize the list of responses that we'll use to accumulate them
-                // populated by the responseHandler we pass to SearchAsync
-                List<SearchResponse> responses = new();
+                // initialize the collection of responses that we'll use to accumulate them
+                // populated by the responseHandler we pass to SearchAsync.
+                // ConcurrentBag is used because the handler fires asynchronously from Soulseek.NET
+                ConcurrentBag<SearchResponse> responses = new();
 
                 options ??= new SearchOptions();
                 options = options.WithActions(
@@ -396,7 +397,7 @@ namespace slskd.Search
                             }
 
                             search.EndedAt = DateTime.UtcNow;
-                            search.Responses = responses.Select(r => Response.FromSoulseekSearchResponse(r));
+                            search.Responses = responses.ToArray().Select(r => Response.FromSoulseekSearchResponse(r)).ToList();
 
                             Update(search);
                         }

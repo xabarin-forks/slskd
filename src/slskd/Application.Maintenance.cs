@@ -38,6 +38,7 @@ namespace slskd
     using System.Threading;
     using System.Threading.Tasks;
     using Serilog;
+    using slskd.Telemetry;
     using slskd.Transfers;
 
     public sealed partial class Application

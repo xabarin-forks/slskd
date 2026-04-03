@@ -658,8 +658,6 @@ namespace slskd
             }
         }
 
-        // ConfigureDependencyInjectionContainer is in Program.DependencyInjection.cs
-
         private static void InitSQLiteOrFailFast()
         {
             // initialize
@@ -684,10 +682,6 @@ namespace slskd
 
             Log.Debug("SQLite threading mode set to {Mode} ({Number})", "SERIALIZED", SQLitePCL.raw.SQLITE_CONFIG_SERIALIZED);
         }
-
-        // ConfigureAspDotNetServices and ConfigureAspDotNetPipeline are in Program.WebApplication.cs
-
-        // ConfigureGlobalLogger is in Program.Logging.cs
 
         private static IConfigurationBuilder AddConfigurationProviders(this IConfigurationBuilder builder, string environmentVariablePrefix, string configurationFile, bool reloadOnChange)
         {
@@ -723,8 +717,6 @@ namespace slskd
                     commandLine: Environment.CommandLine)
                 .Add(VolatileOverlayConfigurationSource); // this must come last in order to supersede all other sources
         }
-
-        // AddDbContext<T> is in Program.DependencyInjection.cs
 
         private static void RecreateConfigurationFileIfMissing(string configurationFile)
         {

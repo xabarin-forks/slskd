@@ -36,13 +36,19 @@ namespace slskd
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Net;
     using System.Reflection;
     using System.Text.RegularExpressions;
     using System.Threading.Tasks;
+    using Microsoft.AspNetCore.SignalR;
+    using Microsoft.Extensions.Caching.Memory;
     using Serilog;
     using Serilog.Events;
+    using slskd.Configuration;
+    using slskd.Core.API;
     using slskd.Events;
     using slskd.Messaging;
+    using slskd.Telemetry;
     using Soulseek;
     using Soulseek.Diagnostics;
 

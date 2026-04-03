@@ -41,6 +41,7 @@ namespace slskd
     using System.Threading;
     using System.Threading.Tasks;
     using Serilog;
+    using slskd.Telemetry;
     using Soulseek;
 
     public sealed partial class Application

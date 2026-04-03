@@ -566,9 +566,5 @@ namespace slskd
                 Log.Warning("Failed to configure connection keepalive settings: \"{Message}\". Performance is degraded. Set the configuration flag \"Legacy Windows TCP Keepalive\" to avoid this.", ex.Message);
             }
         }
-
-        // Soulseek event handlers (Client_*) are in Application.SoulseekHandlers.cs
-        // Clock handlers and maintenance tasks are in Application.Maintenance.cs
-        // Resolver callbacks are in Application.Resolvers.cs
     }
 }

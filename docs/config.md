@@ -151,16 +151,22 @@ By default, incomplete and downloaded files are saved in `APP_DIR/incomplete` an
 
 Alternative locations can be specified for each directory. Directories must exist and be writable by the application; the application will not attempt to create them.
 
-| Command-Line      | Environment Variable       | Description                                   |
-| ----------------- | ---------------------------| --------------------------------------------- |
-| `-o\|--downloads` | `SLSKD_DOWNLOADS_DIR`      | The path where downloaded files are saved     |
-| `--incomplete`    | `SLSKD_INCOMPLETE_DIR`     | The path where incomplete downloads are saved |
+| Command-Line            | Environment Variable         | Description                                                        |
+| ----------------------- | ---------------------------- | ------------------------------------------------------------------ |
+| `-o\|--downloads`       | `SLSKD_DOWNLOADS_DIR`        | The path where downloaded files are saved                          |
+| `--incomplete`          | `SLSKD_INCOMPLETE_DIR`       | The path where incomplete downloads are saved                      |
+| `--flatten-downloads`   | `SLSKD_FLATTEN_DOWNLOADS`    | Save downloads without mirroring the remote user's folder structure |
+
+When `flatten_downloads` is enabled, downloaded files are saved directly in the downloads directory using only the filename, rather than recreating the remote user's folder hierarchy.  This makes file locations predictable for external tools.  Collision handling (timestamp suffix) still applies if two files share the same name.
+
+If a per-download `destination` is specified via the API (see below), it takes precedence over this option.
 
 #### **YAML**
 ```yaml
 directories:
   incomplete: ~
   downloads: ~
+  flatten_downloads: false
 ```
 
 ## Remote File Management
@@ -1029,6 +1035,52 @@ throttling:
       circuit_breaker: 500 # maximum number of pending search requests
       response_file_limit: 500 # maximum number of files to return in a single search response
 ```
+
+# API Extensions for External Tools
+
+## Per-Download Destination
+
+The download enqueue endpoint accepts an optional `destination` field that controls where the downloaded file is saved on disk.  When set, the file is saved to the specified directory using only the last segment of the remote filename, skipping the default remote-path-mirroring subfolder structure.
+
+```
+POST /api/v0/transfers/downloads/{username}
+```
+
+```json
+[
+  {
+    "filename": "@@share\\Music\\Artist\\Album\\track.flac",
+    "size": 35127296,
+    "destination": "/app/downloads/my-playlist"
+  }
+]
+```
+
+When `destination` is omitted, the default behavior applies (remote path mirroring, or flat if `flatten_downloads` is enabled).
+
+> [!CAUTION]
+> The `destination` path must be within the configured downloads directory.  Requests with paths outside this directory are rejected with HTTP 400.
+
+## Real-Time Transfer Events (SignalR)
+
+A SignalR hub is available at `/hub/transfers` for real-time transfer state updates.  This eliminates the need to poll the transfers REST API.
+
+**Authentication:** Requires the same authentication as the REST API (`AuthPolicy.Any`).
+
+**Connection URL:** `ws://<host>:<port>/hub/transfers`
+
+**Events broadcast to all clients:**
+
+| Method | When | Payload |
+|--------|------|---------|
+| `LIST` | On client connect | Array of all current downloads |
+| `ENQUEUED` | Transfer queued | Transfer record |
+| `UPDATE` | Transfer state changes (queued remotely, in progress, etc.) | Transfer record |
+| `PROGRESS` | Periodic progress during active transfer | Transfer record (with `bytesTransferred`, `averageSpeed`, `percentComplete`) |
+| `COMPLETED` | Download finished successfully | Transfer record |
+| `FAILED` | Download failed or was cancelled | Transfer record |
+
+The Transfer record in each event is the same shape as returned by `GET /api/v0/transfers/downloads`.
 
 # Integrations
 

@@ -1,8 +1,7 @@
 import './Transfers.css';
 import * as transfersLibrary from '../../lib/transfers';
 import { LoaderSegment, PlaceholderSegment } from '../Shared';
-import TransferGroup from './TransferGroup';
-import TransfersHeader from './TransfersHeader';
+import TransferTable from './TransferTable';
 import React, { useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
 
@@ -41,12 +40,6 @@ const Transfers = ({ direction, server }) => {
   }, [direction]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useMemo(() => {
-    // this is used to prevent weird update issues if switching
-    // between uploads and downloads.  useEffect fires _after_ the
-    // prop 'direction' updates, meaning there's a flash where the
-    // screen contents switch to the new direction for a brief moment
-    // before the connecting animation shows.  this memo fires the instant
-    // the direction prop changes, preventing this flash.
     setConnecting(true);
   }, [direction]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -129,40 +122,27 @@ const Transfers = ({ direction, server }) => {
     return <LoaderSegment />;
   }
 
-  return (
-    <>
-      <TransfersHeader
-        cancelling={cancelling}
-        direction={direction}
-        onCancelAll={cancelAll}
-        onRemoveAll={removeAll}
-        onRetryAll={retryAll}
-        removing={removing}
-        retrying={retrying}
-        server={server}
-        transfers={transfers}
+  if (!transfers || transfers.length === 0) {
+    return (
+      <PlaceholderSegment
+        caption={`No ${direction}s to display`}
+        icon={direction}
       />
-      {transfers.length === 0 ? (
-        <PlaceholderSegment
-          caption={`No ${direction}s to display`}
-          icon={direction}
-        />
-      ) : (
-        transfers.map((user) => (
-          <TransferGroup
-            cancel={cancel}
-            cancelAll={cancelAll}
-            direction={direction}
-            key={user.username}
-            remove={remove}
-            removeAll={removeAll}
-            retry={retry}
-            retryAll={retryAll}
-            user={user}
-          />
-        ))
-      )}
-    </>
+    );
+  }
+
+  return (
+    <TransferTable
+      cancelling={cancelling}
+      direction={direction}
+      onCancelAll={cancelAll}
+      onRemoveAll={removeAll}
+      onRetryAll={retryAll}
+      removing={removing}
+      retrying={retrying}
+      server={server}
+      transfers={transfers}
+    />
   );
 };
 

@@ -27,3 +27,6 @@ export const createLogsHubConnection = () =>
 
 export const createSearchHubConnection = () =>
   createHubConnection({ url: `${hubBaseUrl}/search` });
+
+export const createTransferHubConnection = () =>
+  createHubConnection({ url: `${hubBaseUrl}/transfers` });

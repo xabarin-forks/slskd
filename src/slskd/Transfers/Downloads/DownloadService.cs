@@ -1070,6 +1070,11 @@ namespace slskd.Transfers.Downloads
                     // use the caller-specified destination directory, placing only the filename (last path segment)
                     destinationDirectory = transfer.Destination;
                 }
+                else if (OptionsMonitor.CurrentValue.Directories.FlattenDownloads)
+                {
+                    // save directly in the downloads directory without mirroring the remote folder structure
+                    destinationDirectory = OptionsMonitor.CurrentValue.Directories.Downloads;
+                }
                 else
                 {
                     destinationDirectory = System.IO.Path.GetDirectoryName(transfer.Filename.ToLocalFilename(baseDirectory: OptionsMonitor.CurrentValue.Directories.Downloads));

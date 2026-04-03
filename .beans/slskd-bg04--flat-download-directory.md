@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-04-02T00:00:00Z
-updated_at: 2026-04-02T22:46:01Z
+updated_at: 2026-04-03T00:00:00Z
 ---
 
 ## Description
@@ -39,3 +39,9 @@ Or simpler: just the filename in a flat dir, with collision suffix as needed.
 ## Motivation
 
 Predictable file location eliminates the need for recursive search after download. Combined with bg02 (per-download destination), this becomes less critical, but useful as a simpler global option.
+
+## Summary of Changes
+
+- Added `FlattenDownloads` boolean option (default `false`) to `DirectoriesOptions` in `Options.cs`, with CLI argument `--flatten-downloads` and env var `FLATTEN_DOWNLOADS`
+- Modified `DownloadService.cs` download completion logic: when `FlattenDownloads` is true, the destination directory is the downloads root folder instead of mirroring the remote path structure. Collision handling (timestamp suffix) is preserved via the existing `MoveFile` method
+- Updated `config/slskd.example.yml` to document the new `flatten_downloads` option under `directories`

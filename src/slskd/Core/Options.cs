@@ -756,6 +756,15 @@ namespace slskd
             [DirectoryExists(ensureWriteable: true)]
             [RequiresRestart]
             public string Downloads { get; init; } = Program.DefaultDownloadsDirectory;
+
+            /// <summary>
+            ///     Gets a value indicating whether downloads should be saved in a flat directory structure,
+            ///     using only the filename without mirroring the remote user's folder hierarchy.
+            /// </summary>
+            [Argument(default, "flatten-downloads")]
+            [EnvironmentVariable("FLATTEN_DOWNLOADS")]
+            [Description("save downloads without mirroring remote folder structure")]
+            public bool FlattenDownloads { get; init; } = false;
         }
 
         /// <summary>

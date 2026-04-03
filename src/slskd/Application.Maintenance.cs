@@ -40,6 +40,7 @@ namespace slskd
     using Serilog;
     using slskd.Telemetry;
     using slskd.Transfers;
+    using Soulseek;
 
     public sealed partial class Application
     {

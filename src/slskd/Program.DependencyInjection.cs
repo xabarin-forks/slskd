@@ -57,6 +57,7 @@ namespace slskd
     using slskd.Transfers.Downloads;
     using slskd.Transfers.Uploads;
     using slskd.Users;
+    using slskd.Validation;
     using Soulseek;
 
     public static partial class Program

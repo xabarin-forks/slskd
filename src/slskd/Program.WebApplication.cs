@@ -40,7 +40,6 @@ namespace slskd
     using System.Text.Json.Serialization;
     using System.Threading.Tasks;
     using Asp.Versioning.ApiExplorer;
-    using IOFile = System.IO.File;
     using Microsoft.AspNetCore.Authentication.JwtBearer;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.DataProtection;
@@ -61,6 +60,7 @@ namespace slskd
     using slskd.Telemetry;
     using slskd.Transfers.API;
     using slskd.Validation;
+    using IOFile = System.IO.File;
 
     public static partial class Program
     {

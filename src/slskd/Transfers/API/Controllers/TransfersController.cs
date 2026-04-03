@@ -349,6 +349,29 @@ namespace slskd.Transfers.API
             return Ok(response);
         }
 
+        /// <summary>
+        ///     Gets the number of active (non-completed) downloads for the specified username.
+        /// </summary>
+        /// <param name="username">The username of the download source.</param>
+        /// <returns></returns>
+        /// <response code="200">The request completed successfully.</response>
+        [HttpGet("downloads/{username}/active/count")]
+        [Authorize(Policy = AuthPolicy.Any)]
+        [ProducesResponseType(typeof(object), 200)]
+        public IActionResult GetActiveDownloadCount([FromRoute, UrlEncoded, Required] string username)
+        {
+            if (Program.IsRelayAgent)
+            {
+                return Forbid();
+            }
+
+            var count = Transfers.Downloads
+                .List(d => d.Username == username && !TransferStateCategories.Completed.Contains(d.State))
+                .Count;
+
+            return Ok(new { Username = username, Count = count });
+        }
+
         [HttpGet("downloads/{username}/{id}")]
         [Authorize(Policy = AuthPolicy.Any)]
         [ProducesResponseType(typeof(API.Transfer), 200)]

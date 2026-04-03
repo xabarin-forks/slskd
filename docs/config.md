@@ -1082,6 +1082,21 @@ A SignalR hub is available at `/hub/transfers` for real-time transfer state upda
 
 The Transfer record in each event is the same shape as returned by `GET /api/v0/transfers/downloads`.
 
+## Per-User Active Download Count
+
+Returns the number of non-completed (active) downloads for a given user.  Useful for external tools that need to rate-limit concurrent downloads per user to avoid "Too many files" rejections.
+
+```
+GET /api/v0/transfers/downloads/{username}/active/count
+```
+
+```json
+{
+  "username": "DJ_Promo",
+  "count": 2
+}
+```
+
 # Integrations
 
 ## User-Defined

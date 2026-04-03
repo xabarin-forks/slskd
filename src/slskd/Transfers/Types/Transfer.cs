@@ -86,6 +86,13 @@ namespace slskd.Transfers
 
         public DateTime? NextAttemptAt { get; set; } = null;
 
+        /// <summary>
+        ///     Gets the optional destination directory for the downloaded file. When set, the file is saved to this
+        ///     directory using only the last segment of the remote filename, skipping the default remote-path-mirroring
+        ///     subfolder structure.
+        /// </summary>
+        public string Destination { get; init; }
+
         [JsonIgnore]
         public bool Removed { get; set; }
 

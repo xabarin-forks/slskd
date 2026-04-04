@@ -1,7 +1,7 @@
 import { urlBase } from '../../config';
 import * as users from '../../lib/users';
 import React, { useCallback, useEffect, useState } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { Button, Icon, Input, Segment, Table } from 'semantic-ui-react';
 
@@ -24,7 +24,7 @@ const Buddies = () => {
   const [statuses, setStatuses] = useState({});
   const [newUsername, setNewUsername] = useState('');
   const [refreshing, setRefreshing] = useState(false);
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const refreshStatuses = useCallback(async () => {
     setRefreshing(true);
@@ -223,7 +223,7 @@ const Buddies = () => {
                         basic
                         icon="folder open"
                         onClick={() =>
-                          history.push(
+                          navigate(
                             `${urlBase}/browse?username=${encodeURIComponent(username)}`,
                           )
                         }
@@ -233,7 +233,7 @@ const Buddies = () => {
                         basic
                         icon="comment"
                         onClick={() =>
-                          history.push(
+                          navigate(
                             `${urlBase}/chat?username=${encodeURIComponent(username)}`,
                           )
                         }
@@ -243,7 +243,7 @@ const Buddies = () => {
                         basic
                         icon="user"
                         onClick={() =>
-                          history.push(
+                          navigate(
                             `${urlBase}/users?username=${encodeURIComponent(username)}`,
                           )
                         }

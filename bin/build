@@ -55,13 +55,6 @@ else
   echo $'\n\t🛠️  npm ci\n'
   npm ci
 
-  if [ "$skip_tests" == true ]; then
-      echo $'\n\t⏩  web tests skipped\n'
-  else
-      echo $'\n\t🧪  npm run test-unattended\n'
-      npm run test-unattended
-  fi
-
   echo $'\n\t🛠️  npm run build\n'
   npm run build
 

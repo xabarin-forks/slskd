@@ -1,10 +1,10 @@
 import { activeRoomKey } from '../../config';
 import * as rooms from '../../lib/rooms';
 import PlaceholderSegment from '../Shared/PlaceholderSegment';
+import withRouter from '../Shared/withRouter';
 import RoomMenu from './RoomMenu';
 import RoomUserList from './RoomUserList';
 import React, { Component, createRef } from 'react';
-import { withRouter } from 'react-router-dom';
 import {
   Button,
   Card,

@@ -7,7 +7,7 @@ import PlaceholderSegment from '../Shared/PlaceholderSegment';
 import SearchDetail from './Detail/SearchDetail';
 import SearchList from './List/SearchList';
 import React, { useEffect, useRef, useState } from 'react';
-import { useHistory, useParams, useRouteMatch } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { Button, Icon, Input, Segment } from 'semantic-ui-react';
 import { v4 as uuidv4 } from 'uuid';
@@ -24,8 +24,8 @@ const Searches = ({ server } = {}) => {
   const inputRef = useRef();
 
   const { id: searchId } = useParams();
-  const history = useHistory();
-  const match = useRouteMatch();
+  const navigateTo = useNavigate();
+  const location = useLocation();
 
   const onConnecting = () => {
     setConnecting(true);
@@ -122,7 +122,7 @@ const Searches = ({ server } = {}) => {
       setCreating(false);
 
       if (navigate) {
-        history.push(`${match.url.replace(`/${searchId}`, '')}/${id}`);
+        navigateTo(`${location.pathname.replace(`/${searchId}`, '')}/${id}`);
       }
     } catch (createError) {
       console.error(createError);
@@ -197,7 +197,9 @@ const Searches = ({ server } = {}) => {
 
     // if the searchId doesn't match a search we know about, chop
     // the id off of the url and force navigation back to the list
-    history.replace(match.url.replace(`/${searchId}`, ''));
+    navigateTo(location.pathname.replace(`/${searchId}`, ''), {
+      replace: true,
+    });
   }
 
   inputRef?.current?.inputRef?.current.focus();

@@ -8,15 +8,12 @@ import Logs from './Logs';
 import Options from './Options';
 import Shares from './Shares';
 import React from 'react';
-import { Redirect, useHistory, useRouteMatch } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Icon, Menu, Segment, Tab } from 'semantic-ui-react';
 
 const System = ({ options = {}, state = {}, theme }) => {
-  const {
-    params: { tab },
-    ...route
-  } = useRouteMatch();
-  const history = useHistory();
+  const { tab } = useParams();
+  const navigate = useNavigate();
 
   const panes = [
     {
@@ -152,11 +149,16 @@ const System = ({ options = {}, state = {}, theme }) => {
   const activeIndex = panes.findIndex((pane) => pane.route === tab);
 
   const onTabChange = (_event, { activeIndex: newActiveIndex }) => {
-    history.push(panes[newActiveIndex].route);
+    navigate(panes[newActiveIndex].route);
   };
 
   if (tab === undefined) {
-    return <Redirect to={`${route.url}/${panes[0].route}`} />;
+    return (
+      <Navigate
+        replace
+        to={panes[0].route}
+      />
+    );
   }
 
   return (

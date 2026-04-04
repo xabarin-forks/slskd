@@ -18,7 +18,7 @@ import System from './System/System';
 import Transfers from './Transfers/Transfers';
 import Users from './Users/Users';
 import React, { Component } from 'react';
-import { Link, Redirect, Route, Switch } from 'react-router-dom';
+import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import {
   Button,
@@ -536,119 +536,97 @@ class App extends Component {
               value={{ options: applicationOptions, state: applicationState }}
             >
               {isAgent ? (
-                <Switch>
+                <Routes>
                   <Route
+                    element={this.withTokenCheck(
+                      <System
+                        options={applicationOptions}
+                        state={applicationState}
+                      />,
+                    )}
                     path={`${urlBase}/system/:tab?`}
-                    render={(props) =>
-                      this.withTokenCheck(
-                        <System
-                          {...props}
-                          options={applicationOptions}
-                          state={applicationState}
-                        />,
-                      )
+                  />
+                  <Route
+                    element={
+                      <Navigate
+                        replace
+                        to={`${urlBase}/system`}
+                      />
                     }
+                    path="*"
                   />
-                  <Redirect
-                    from="*"
-                    to={`${urlBase}/system`}
-                  />
-                </Switch>
+                </Routes>
               ) : (
-                <Switch>
+                <Routes>
                   <Route
+                    element={this.withTokenCheck(
+                      <div className="view">
+                        <Searches server={applicationState.server} />
+                      </div>,
+                    )}
                     path={`${urlBase}/searches/:id?`}
-                    render={(props) =>
-                      this.withTokenCheck(
-                        <div className="view">
-                          <Searches
-                            server={applicationState.server}
-                            {...props}
-                          />
-                        </div>,
-                      )
-                    }
                   />
                   <Route
+                    element={this.withTokenCheck(<Browse />)}
                     path={`${urlBase}/browse`}
-                    render={(props) =>
-                      this.withTokenCheck(<Browse {...props} />)
-                    }
                   />
                   <Route
+                    element={this.withTokenCheck(<Users />)}
                     path={`${urlBase}/users`}
-                    render={(props) =>
-                      this.withTokenCheck(<Users {...props} />)
-                    }
                   />
                   <Route
+                    element={this.withTokenCheck(<Buddies />)}
                     path={`${urlBase}/buddies`}
-                    render={(props) =>
-                      this.withTokenCheck(<Buddies {...props} />)
-                    }
                   />
                   <Route
+                    element={this.withTokenCheck(
+                      <Chat state={applicationState} />,
+                    )}
                     path={`${urlBase}/chat`}
-                    render={(props) =>
-                      this.withTokenCheck(
-                        <Chat
-                          {...props}
-                          state={applicationState}
-                        />,
-                      )
-                    }
                   />
                   <Route
+                    element={this.withTokenCheck(<Rooms />)}
                     path={`${urlBase}/rooms`}
-                    render={(props) =>
-                      this.withTokenCheck(<Rooms {...props} />)
-                    }
                   />
                   <Route
+                    element={this.withTokenCheck(
+                      <div className="view">
+                        <Transfers direction="upload" />
+                      </div>,
+                    )}
                     path={`${urlBase}/uploads`}
-                    render={(props) =>
-                      this.withTokenCheck(
-                        <div className="view">
-                          <Transfers
-                            {...props}
-                            direction="upload"
-                          />
-                        </div>,
-                      )
-                    }
                   />
                   <Route
+                    element={this.withTokenCheck(
+                      <div className="view">
+                        <Transfers
+                          direction="download"
+                          server={applicationState.server}
+                        />
+                      </div>,
+                    )}
                     path={`${urlBase}/downloads`}
-                    render={(props) =>
-                      this.withTokenCheck(
-                        <div className="view">
-                          <Transfers
-                            {...props}
-                            direction="download"
-                            server={applicationState.server}
-                          />
-                        </div>,
-                      )
-                    }
                   />
                   <Route
+                    element={this.withTokenCheck(
+                      <System
+                        options={applicationOptions}
+                        state={applicationState}
+                        theme={theme}
+                      />,
+                    )}
                     path={`${urlBase}/system/:tab?`}
-                    render={(props) =>
-                      this.withTokenCheck(
-                        <System
-                          {...props}
-                          options={applicationOptions}
-                          state={applicationState}
-                          theme={theme}
-                        />,
-                      )
+                  />
+                  <Route
+                    element={
+                      <Navigate
+                        replace
+                        to={`${urlBase}/searches`}
+                      />
                     }
+                    path="*"
                   />
-                  <Redirect
-                    from="*"
-                    to={`${urlBase}/searches`}
-                  />
-                </Switch>
+                </Routes>
               )}
             </AppContext.Provider>
           </Sidebar.Pusher>

@@ -1,12 +1,12 @@
 import SearchStatusIcon from '../SearchStatusIcon';
 import SearchActionIcon from './SearchActionIcon';
 import React, { useState } from 'react';
-import { Link, useRouteMatch } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Icon, Table } from 'semantic-ui-react';
 
 const SearchListRow = ({ onRemove, onStop, search }) => {
   const [working, setWorking] = useState(false);
-  const match = useRouteMatch();
+  const location = useLocation();
 
   const invoke = async (function_) => {
     setWorking(true);
@@ -29,7 +29,9 @@ const SearchListRow = ({ onRemove, onStop, search }) => {
         <SearchStatusIcon state={search.state} />
       </Table.Cell>
       <Table.Cell>
-        <Link to={`${match.url}/${search.id}`}>{search.searchText}</Link>
+        <Link to={`${location.pathname}/${search.id}`}>
+          {search.searchText}
+        </Link>
       </Table.Cell>
       <Table.Cell>{search.fileCount}</Table.Cell>
       <Table.Cell>

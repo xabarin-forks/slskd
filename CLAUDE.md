@@ -11,7 +11,7 @@ Run `beans prime` before anything else
 slskd is a modern web-based client for the Soulseek file-sharing network, built as a daemon with a REST API and React frontend. Licensed AGPL-3.0-only.
 
 - **Backend:** C# / ASP.NET Core targeting .NET 10.0
-- **Frontend:** React 16.8 with Semantic UI, built via Craco
+- **Frontend:** React 18 with Semantic UI, built via Vite
 - **Database:** SQLite with Entity Framework Core + Dapper
 - **Soulseek protocol:** via the `Soulseek` NuGet package (v9.0.0)
 
@@ -92,7 +92,11 @@ Key files (split into partial classes for maintainability):
 
 ### Frontend (`src/web/`)
 
-React SPA using Semantic UI React for components. Built with Craco (Create React App Configuration Override). The build output is copied to `src/slskd/wwwroot/` and served as static files by the backend.
+React 18 SPA using Semantic UI React for components and React Router v6 for routing. Built with Vite. The build output is copied to `src/slskd/wwwroot/` and served as static files by the backend.
+
+Key config:
+- `vite.config.js` — Build config, LESS preprocessing, dev proxy, Semantic UI theme alias
+- `index.html` — Entry point (at project root, not in `public/`)
 
 Real-time updates use SignalR (`@microsoft/signalr`).
 
@@ -103,4 +107,5 @@ Automatic from git: `<latest-tag>+<short-sha>`. Docker tags use hyphen instead o
 ## Environment Requirements
 
 - .NET 10.0 SDK
-- Node.js (for frontend)
+- Node.js 18+ (for frontend)
+- **Recommended:** Use `mise install` to get exact versions (see `.mise.toml`)

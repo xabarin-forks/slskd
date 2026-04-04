@@ -447,7 +447,7 @@ namespace slskd.Transfers.Downloads
 
                         context.Add(transfer);
 
-                        Log.Debug("Added Transfer record for download of {Filename} from {Username} (id: {Id})", transfer.Filename, transfer.Username, transfer.Id);
+                        Log.Debug("Added Transfer record for download of {Filename} from {Username} (id: {Id}, destination: {Destination})", transfer.Filename, transfer.Username, transfer.Id, transfer.Destination ?? "(default)");
 
                         foreach (var record in existingRecordsNotYetRemoved.Where(t => t.Filename == file.Filename && !t.Removed))
                         {
@@ -1069,6 +1069,7 @@ namespace slskd.Transfers.Downloads
                 {
                     // use the caller-specified destination directory, placing only the filename (last path segment)
                     destinationDirectory = transfer.Destination;
+                    Log.Information("Using custom destination {Destination} for {Filename} from {Username}", transfer.Destination, transfer.Filename, transfer.Username);
                 }
                 else if (OptionsMonitor.CurrentValue.Directories.FlattenDownloads)
                 {

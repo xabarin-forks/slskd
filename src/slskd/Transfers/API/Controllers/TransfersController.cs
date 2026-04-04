@@ -266,6 +266,11 @@ namespace slskd.Transfers.API
 
             try
             {
+                foreach (var r in requests)
+                {
+                    Log.Debug("Enqueue request for {Username}: {Filename}, size={Size}, destination={Destination}", username, r.Filename, r.Size, r.Destination ?? "(none)");
+                }
+
                 var (enqueued, failed) = await Transfers.Downloads.EnqueueAsync(username, requests.Select(r => (r.Filename, r.Size, r.Destination)));
 
                 return StatusCode(201, new { Enqueued = enqueued, Failed = failed });

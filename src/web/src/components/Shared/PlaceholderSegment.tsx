@@ -1,7 +1,14 @@
 import React from 'react';
 import { Header, Icon, Segment } from 'semantic-ui-react';
 
-const PlaceholderSegment = ({ caption, icon, size, ...rest }) => {
+interface PlaceholderSegmentProps {
+  caption?: React.ReactNode;
+  icon?: string;
+  size?: 'small' | string;
+  [key: string]: any;
+}
+
+const PlaceholderSegment: React.FC<PlaceholderSegmentProps> = ({ caption, icon, size, ...rest }) => {
   const className =
     size === 'small' ? 'placeholder-segment-small' : 'placeholder-segment';
 
@@ -13,7 +20,7 @@ const PlaceholderSegment = ({ caption, icon, size, ...rest }) => {
       {...rest}
     >
       <Header icon>
-        <Icon name={icon} />
+        <Icon name={icon as any} />
         {caption}
       </Header>
     </Segment>

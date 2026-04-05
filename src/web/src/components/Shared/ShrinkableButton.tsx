@@ -2,7 +2,15 @@ import React from 'react';
 import { useMediaQuery } from 'react-responsive';
 import { Button, Icon, Popup } from 'semantic-ui-react';
 
-const ShrinkableButton = ({ children, icon, loading, mediaQuery, ...rest }) => {
+interface ShrinkableButtonProps {
+  children?: React.ReactNode;
+  icon?: string;
+  loading?: boolean;
+  mediaQuery?: string;
+  [key: string]: any;
+}
+
+const ShrinkableButton: React.FC<ShrinkableButtonProps> = ({ children, icon, loading, mediaQuery, ...rest }) => {
   const shouldShrink = useMediaQuery({ query: mediaQuery });
 
   if (!shouldShrink) {
@@ -10,7 +18,7 @@ const ShrinkableButton = ({ children, icon, loading, mediaQuery, ...rest }) => {
       <Button {...rest}>
         <Icon
           loading={loading}
-          name={icon}
+          name={icon as any}
         />
         {children}
       </Button>
@@ -27,7 +35,7 @@ const ShrinkableButton = ({ children, icon, loading, mediaQuery, ...rest }) => {
         >
           <Icon
             loading={loading}
-            name={icon}
+            name={icon as any}
           />
         </Button>
       }

@@ -7,7 +7,14 @@ import { yaml } from '@codemirror/legacy-modes/mode/yaml';
 import CodeMirror from '@uiw/react-codemirror';
 import React from 'react';
 
-const CodeEditor = ({ onChange = () => {}, theme, value, ...rest }) => {
+interface CodeEditorProps {
+  onChange?: (value: string) => void;
+  theme?: any;
+  value?: string;
+  [key: string]: any;
+}
+
+const CodeEditor: React.FC<CodeEditorProps> = ({ onChange = () => {}, theme, value, ...rest }) => {
   console.log(defaultHighlightStyle);
 
   return (
@@ -16,7 +23,7 @@ const CodeEditor = ({ onChange = () => {}, theme, value, ...rest }) => {
         StreamLanguage.define(yaml),
         syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
       ]}
-      onChange={(newValue) => onChange(newValue)}
+      onChange={(newValue: string) => onChange(newValue)}
       theme={theme}
       value={value}
       {...rest}

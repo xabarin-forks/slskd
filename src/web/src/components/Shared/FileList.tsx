@@ -7,7 +7,25 @@ import {
 import React, { useState } from 'react';
 import { Checkbox, Header, Icon, List, Table } from 'semantic-ui-react';
 
-const FileList = ({
+interface FileItem {
+  filename: string;
+  size: number;
+  length?: number;
+  selected?: boolean;
+  [key: string]: any;
+}
+
+interface FileListProps {
+  directoryName?: string;
+  disabled?: boolean;
+  files?: FileItem[];
+  footer?: React.ReactNode;
+  locked?: boolean;
+  onClose?: () => void;
+  onSelectionChange?: (file: FileItem, checked: boolean | undefined) => void;
+}
+
+const FileList: React.FC<FileListProps> = ({
   directoryName,
   disabled,
   files,
@@ -27,7 +45,7 @@ const FileList = ({
         <div>
           <Icon
             link={!locked}
-            name={locked ? 'lock' : folded ? 'folder' : 'folder open'}
+            name={locked ? 'lock' : folded ? 'folder' : 'folder open' as any}
             onClick={() => !locked && setFolded(!folded)}
             size="large"
           />
@@ -39,7 +57,7 @@ const FileList = ({
               color="red"
               link
               name="close"
-              onClick={() => onClose()}
+              onClick={() => onClose!()}
             />
           )}
         </div>
@@ -55,8 +73,8 @@ const FileList = ({
                       checked={files.filter((f) => !f.selected).length === 0}
                       disabled={disabled}
                       fitted
-                      onChange={(event, data) =>
-                        files.map((f) => onSelectionChange(f, data.checked))
+                      onChange={(_event: React.FormEvent<HTMLInputElement>, data: any) =>
+                        files.map((f) => onSelectionChange?.(f, data.checked))
                       }
                     />
                   </Table.HeaderCell>
@@ -84,8 +102,8 @@ const FileList = ({
                           checked={f.selected}
                           disabled={disabled}
                           fitted
-                          onChange={(event, data) =>
-                            onSelectionChange(f, data.checked)
+                          onChange={(_event: React.FormEvent<HTMLInputElement>, data: any) =>
+                            onSelectionChange?.(f, data.checked)
                           }
                         />
                       </Table.Cell>

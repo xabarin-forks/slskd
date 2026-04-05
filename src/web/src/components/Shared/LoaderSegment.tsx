@@ -1,7 +1,13 @@
 import React from 'react';
 import { Loader, Segment } from 'semantic-ui-react';
 
-const LoaderSegment = ({ children, size = 'big', ...props }) => (
+interface LoaderSegmentProps {
+  children?: React.ReactNode;
+  size?: 'mini' | 'tiny' | 'small' | 'medium' | 'large' | 'big' | 'huge' | 'massive';
+  [key: string]: any;
+}
+
+const LoaderSegment: React.FC<LoaderSegmentProps> = ({ children, size = 'big', ...props }) => (
   <Segment
     basic
     className="loader-segment"

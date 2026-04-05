@@ -1,7 +1,13 @@
 import React from 'react';
 import { Header, Icon, Segment } from 'semantic-ui-react';
 
-const ErrorSegment = ({ caption, icon = 'x', suppressPrefix = false }) => (
+interface ErrorSegmentProps {
+  caption?: React.ReactNode;
+  icon?: string;
+  suppressPrefix?: boolean;
+}
+
+const ErrorSegment: React.FC<ErrorSegmentProps> = ({ caption, icon = 'x', suppressPrefix = false }) => (
   <Segment
     basic
     className="error-segment"
@@ -10,7 +16,7 @@ const ErrorSegment = ({ caption, icon = 'x', suppressPrefix = false }) => (
     <Header icon>
       <Icon
         color="red"
-        name={icon}
+        name={icon as any}
       />
       {!suppressPrefix && 'Error: '}
       {caption}

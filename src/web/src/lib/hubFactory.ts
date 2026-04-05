@@ -1,15 +1,20 @@
 import { hubBaseUrl } from '../config';
 import { getToken, isPassthroughEnabled } from './token';
 import {
+  HubConnection,
   HubConnectionBuilder,
   JsonHubProtocol,
   LogLevel,
 } from '@microsoft/signalr';
 
-export const createHubConnection = ({ url }) =>
+interface HubConnectionOptions {
+  url: string;
+}
+
+export const createHubConnection = ({ url }: HubConnectionOptions): HubConnection =>
   new HubConnectionBuilder()
     .withUrl(url, {
-      accessTokenFactory: isPassthroughEnabled() ? undefined : getToken,
+      accessTokenFactory: isPassthroughEnabled() ? undefined : () => getToken() || '',
       withCredentials: true,
     })
     .withAutomaticReconnect([
@@ -19,14 +24,14 @@ export const createHubConnection = ({ url }) =>
     .configureLogging(LogLevel.Warning)
     .build();
 
-export const createApplicationHubConnection = () =>
+export const createApplicationHubConnection = (): HubConnection =>
   createHubConnection({ url: `${hubBaseUrl}/application` });
 
-export const createLogsHubConnection = () =>
+export const createLogsHubConnection = (): HubConnection =>
   createHubConnection({ url: `${hubBaseUrl}/logs` });
 
-export const createSearchHubConnection = () =>
+export const createSearchHubConnection = (): HubConnection =>
   createHubConnection({ url: `${hubBaseUrl}/search` });
 
-export const createTransferHubConnection = () =>
+export const createTransferHubConnection = (): HubConnection =>
   createHubConnection({ url: `${hubBaseUrl}/transfers` });

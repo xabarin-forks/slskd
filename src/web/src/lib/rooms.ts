@@ -1,6 +1,25 @@
 import api from './api';
+import type { AxiosResponse } from 'axios';
 
-export const getAvailable = async () => {
+export interface Room {
+  name: string;
+  userCount: number;
+  [key: string]: any;
+}
+
+export interface RoomMessage {
+  username: string;
+  message: string;
+  timestamp: string;
+  [key: string]: any;
+}
+
+export interface RoomUser {
+  username: string;
+  [key: string]: any;
+}
+
+export const getAvailable = async (): Promise<Room[] | undefined> => {
   const response = (await api.get('/rooms/available')).data;
 
   if (!Array.isArray(response)) {
@@ -11,7 +30,7 @@ export const getAvailable = async () => {
   return response;
 };
 
-export const getJoined = async () => {
+export const getJoined = async (): Promise<Room[] | undefined> => {
   const response = (await api.get('/rooms/joined')).data;
 
   if (!Array.isArray(response)) {
@@ -22,7 +41,7 @@ export const getJoined = async () => {
   return response;
 };
 
-export const getMessages = async ({ roomName }) => {
+export const getMessages = async ({ roomName }: { roomName: string }): Promise<RoomMessage[] | undefined> => {
   const response = (
     await api.get(`/rooms/joined/${encodeURIComponent(roomName)}/messages`)
   ).data;
@@ -35,7 +54,7 @@ export const getMessages = async ({ roomName }) => {
   return response;
 };
 
-export const getUsers = async ({ roomName }) => {
+export const getUsers = async ({ roomName }: { roomName: string }): Promise<RoomUser[] | undefined> => {
   const response = (
     await api.get(`/rooms/joined/${encodeURIComponent(roomName)}/users`)
   ).data;
@@ -48,15 +67,15 @@ export const getUsers = async ({ roomName }) => {
   return response;
 };
 
-export const join = async ({ roomName }) => {
+export const join = async ({ roomName }: { roomName: string }): Promise<AxiosResponse> => {
   return api.post('/rooms/joined', roomName);
 };
 
-export const leave = async ({ roomName }) => {
+export const leave = async ({ roomName }: { roomName: string }): Promise<AxiosResponse> => {
   return api.delete(`/rooms/joined/${encodeURIComponent(roomName)}`);
 };
 
-export const sendMessage = async ({ roomName, message }) => {
+export const sendMessage = async ({ roomName, message }: { roomName: string; message: string }): Promise<AxiosResponse> => {
   return api.post(
     `/rooms/joined/${encodeURIComponent(roomName)}/messages`,
     JSON.stringify(message),

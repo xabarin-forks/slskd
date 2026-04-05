@@ -1,14 +1,14 @@
 import { apiBaseUrl } from '../config';
 import { clearToken, getToken, isPassthroughEnabled } from './token';
-import axios from 'axios';
+import axios, { type AxiosInstance, type InternalAxiosRequestConfig, type AxiosResponse, type AxiosError } from 'axios';
 
 axios.defaults.baseURL = apiBaseUrl;
 
-const api = axios.create({
+const api: AxiosInstance = axios.create({
   withCredentials: true,
 });
 
-api.interceptors.request.use((config) => {
+api.interceptors.request.use((config: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
   const token = getToken();
 
   config.headers['Content-Type'] = 'application/json';
@@ -21,19 +21,19 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-  (response) => {
+  (response: AxiosResponse): AxiosResponse => {
     return response;
   },
-  (error) => {
+  (error: AxiosError): Promise<never> => {
     if (
-      error.response.status === 401 &&
+      error.response?.status === 401 &&
       !['/session', '/server', '/application'].includes(
-        error.response.config.url,
+        (error.response?.config as InternalAxiosRequestConfig)?.url ?? '',
       )
     ) {
       console.debug('received 401 from api route, logging out');
       clearToken();
-      window.location.reload(true);
+      window.location.reload();
 
       return Promise.reject(error);
     } else {

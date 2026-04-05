@@ -1,22 +1,62 @@
 import api from './api';
+import type { AxiosResponse } from 'axios';
 
-export const getAll = async () => {
+export interface SearchFilters {
+  exclude: string[];
+  include: string[];
+  isCBR: boolean;
+  isLossless: boolean;
+  isLossy: boolean;
+  isVBR: boolean;
+  minBitDepth: number;
+  minBitRate: number;
+  minFilesInFolder: number;
+  minFileSize: number;
+  minLength: number;
+}
+
+export interface SearchFile {
+  bitRate: number;
+  size: number;
+  length: number;
+  filename: string;
+  sampleRate: number;
+  bitDepth: number;
+  isVariableBitRate: boolean | undefined;
+  [key: string]: any;
+}
+
+export interface SearchResponse {
+  fileCount: number;
+  lockedFileCount: number;
+  files: SearchFile[];
+  lockedFiles: SearchFile[];
+  [key: string]: any;
+}
+
+export interface SearchStatus {
+  id: string;
+  state: string;
+  [key: string]: any;
+}
+
+export const getAll = async (): Promise<any[]> => {
   return (await api.get('/searches')).data;
 };
 
-export const stop = ({ id }) => {
+export const stop = ({ id }: { id: string }): Promise<AxiosResponse> => {
   return api.put(`/searches/${encodeURIComponent(id)}`);
 };
 
-export const remove = ({ id }) => {
+export const remove = ({ id }: { id: string }): Promise<AxiosResponse> => {
   return api.delete(`/searches/${encodeURIComponent(id)}`);
 };
 
-export const create = ({ id, searchText }) => {
+export const create = ({ id, searchText }: { id: string; searchText: string }): Promise<AxiosResponse> => {
   return api.post('/searches', { id, searchText });
 };
 
-export const getStatus = async ({ id, includeResponses = false }) => {
+export const getStatus = async ({ id, includeResponses = false }: { id: string; includeResponses?: boolean }): Promise<SearchStatus> => {
   return (
     await api.get(
       `/searches/${encodeURIComponent(id)}?includeResponses=${includeResponses}`,
@@ -24,7 +64,7 @@ export const getStatus = async ({ id, includeResponses = false }) => {
   ).data;
 };
 
-export const getResponses = async ({ id }) => {
+export const getResponses = async ({ id }: { id: string }): Promise<SearchResponse[] | undefined> => {
   const response = (
     await api.get(`/searches/${encodeURIComponent(id)}/responses`)
   ).data;
@@ -37,7 +77,7 @@ export const getResponses = async ({ id }) => {
   return response;
 };
 
-const getNthMatch = (string, regex, n) => {
+const getNthMatch = (string: string, regex: RegExp, n: number): number | undefined => {
   const match = string.match(regex);
 
   if (match) {
@@ -47,8 +87,8 @@ const getNthMatch = (string, regex, n) => {
   return undefined;
 };
 
-export const parseFiltersFromString = (string) => {
-  const filters = {
+export const parseFiltersFromString = (string: string): SearchFilters => {
+  const filters: SearchFilters = {
     exclude: [],
     include: [],
     isCBR: false,
@@ -111,14 +151,20 @@ export const filterResponse = ({
     isVBR: false,
     minBitDepth: 0,
     minBitRate: 0,
+    minFilesInFolder: 0,
     minFileSize: 0,
     minLength: 0,
   },
   response = {
+    fileCount: 0,
     files: [],
+    lockedFileCount: 0,
     lockedFiles: [],
   },
-}) => {
+}: {
+  filters?: SearchFilters;
+  response?: SearchResponse;
+}): SearchResponse => {
   const { files = [], lockedFiles = [] } = response;
 
   if (
@@ -128,7 +174,7 @@ export const filterResponse = ({
     return { ...response, files: [] };
   }
 
-  const filterFiles = (filesToFilter) =>
+  const filterFiles = (filesToFilter: SearchFile[]): SearchFile[] =>
     filesToFilter.filter((file) => {
       const {
         bitRate,

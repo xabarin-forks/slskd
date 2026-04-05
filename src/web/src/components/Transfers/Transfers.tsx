@@ -8,7 +8,7 @@ import { toast } from 'react-toastify';
 
 interface TransfersProps {
   direction: TransferDirection;
-  server: any;
+  server?: any;
 }
 
 interface TransferFile {

@@ -128,7 +128,7 @@ class Rooms extends Component<RoomsProps, RoomsState> {
   };
 
   fetchJoinedRooms = async () => {
-    const joined = await rooms.getJoined() as string[];
+    const joined = await rooms.getJoined() as unknown as string[];
     this.setState(
       {
         joined,

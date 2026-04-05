@@ -20,6 +20,7 @@ interface LoginFormState {
 
 interface LoginFormProps {
   error?: { message: string } | null;
+  initialized?: boolean;
   loading?: boolean;
   onLoginAttempt: (username: string, password: string, rememberMe: boolean) => void;
 }
@@ -31,7 +32,7 @@ const initialState: LoginFormState = {
 };
 
 const LoginForm: React.FC<LoginFormProps> = ({ error, loading, onLoginAttempt }) => {
-  const usernameInput = useRef<any>();
+  const usernameInput = useRef<any>(null);
   const [state, setState] = useState<LoginFormState>(initialState);
   const [ready, setReady] = useState(false);
   const logo = useMemo(

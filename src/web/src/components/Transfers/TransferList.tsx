@@ -11,6 +11,7 @@ import {
   Progress,
   Table,
 } from 'semantic-ui-react';
+import type { SemanticCOLORS } from 'semantic-ui-react';
 
 interface TransferFile {
   id: string;
@@ -26,7 +27,7 @@ interface TransferFile {
   [key: string]: any;
 }
 
-const getColor = (state: string): { color?: string } => {
+const getColor = (state: string): { color?: SemanticCOLORS } => {
   switch (state) {
     case 'InProgress':
       return { color: 'blue' };
@@ -155,8 +156,8 @@ class TransferList extends Component<TransferListProps, TransferListState> {
                 <Table.Body>
                   {files
                     .sort((a, b) =>
-                      getFileName(a.filename).localeCompare(
-                        getFileName(b.filename),
+                      (getFileName(a.filename) ?? '').localeCompare(
+                        getFileName(b.filename) ?? '',
                       ),
                     )
                     .map((f) => (

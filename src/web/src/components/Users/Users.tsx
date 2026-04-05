@@ -9,7 +9,7 @@ import { Icon, Input, Item, Loader, Segment } from 'semantic-ui-react';
 
 const Users: React.FC = () => {
   const location = useLocation();
-  const inputRef = useRef<any>();
+  const inputRef = useRef<any>(null);
   const [user, setUser] = useState<any>();
   const [usernameInput, setUsernameInput] = useState<string | undefined>();
   const [selectedUsername, setSelectedUsername] = useState<string | undefined>(undefined);

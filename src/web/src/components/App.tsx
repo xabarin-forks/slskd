@@ -30,6 +30,7 @@ import {
   Segment,
   Sidebar,
 } from 'semantic-ui-react';
+import type { SemanticCOLORS, SemanticICONS } from 'semantic-ui-react';
 
 interface LoginState {
   error: any;
@@ -161,9 +162,9 @@ const ModeSpecificConnectButton = ({
           />
           <Icon
             className="menu-icon-no-shadow"
-            color={color}
+            color={color as SemanticCOLORS}
             corner="bottom right"
-            name={icon}
+            name={icon as SemanticICONS}
           />
         </Icon.Group>
         Disconnected

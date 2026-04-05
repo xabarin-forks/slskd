@@ -79,7 +79,7 @@ class Response extends Component<ResponseProps, ResponseState> {
     }
   }
 
-  handleFileSelectionChange = (file: SelectableFile, state: boolean | undefined) => {
+  handleFileSelectionChange = (file: any, state: boolean | undefined) => {
     file.selected = !!state;
     this.setState((previousState) => ({
       downloadError: '',
@@ -146,9 +146,7 @@ class Response extends Component<ResponseProps, ResponseState> {
         oldTree[name] = fixedFiles;
         this.setState({ tree: { ...oldTree } });
       } catch (error: any) {
-        throw new Error(`Failed to process directory response: ${error}`, {
-          cause: error,
-        });
+        throw new Error(`Failed to process directory response: ${error}`);
       }
     } catch (error: any) {
       console.error(error);

@@ -157,7 +157,7 @@ const TransferTable: React.FC<TransferTableProps> = ({
       if (
         textFilter &&
         !getFileName(f.filename)
-          .toLowerCase()
+          ?.toLowerCase()
           .includes(textFilter.toLowerCase())
       )
         return false;
@@ -240,7 +240,7 @@ const TransferTable: React.FC<TransferTableProps> = ({
   const headerCell = (column: string, label: string, width?: string) => (
     <Table.HeaderCell
       onClick={() => handleSort(column)}
-      sorted={sortColumn === column ? sortDirection : null}
+      sorted={sortColumn === column ? sortDirection : undefined}
       style={width ? { minWidth: width, width } : {}}
     >
       {label}

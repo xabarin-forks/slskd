@@ -31,11 +31,11 @@ interface BrowseProps {
     replace: (path: string, state?: any) => void;
   };
   location: {
-    state?: { user?: string } | null;
+    state: any;
     pathname: string;
     search: string;
     hash: string;
-    key?: string;
+    key: string;
   };
   params: Record<string, string | undefined>;
 }
@@ -266,7 +266,7 @@ class Browse extends Component<BrowseProps, BrowseState> {
     };
   };
 
-  selectDirectory = (directory: BrowseDirectory) => {
+  selectDirectory = (directory: any) => {
     this.setState({ selectedDirectory: { ...directory, children: [] } }, () =>
       this.saveState(),
     );

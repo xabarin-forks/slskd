@@ -64,7 +64,7 @@ const FileRow: React.FC<FileRowProps> = ({
                   path: `${subdirectory.join('/')}/${fullName}`,
                   root,
                 });
-                fetch();
+                (fetch as any)();
               },
             },
           ]}
@@ -135,7 +135,7 @@ const DirectoryRow: React.FC<DirectoryRowProps> = ({
                   path: `${subdirectory.join('/')}/${fullName}`,
                   root,
                 });
-                fetch();
+                (fetch as any)();
               },
             },
           ]}

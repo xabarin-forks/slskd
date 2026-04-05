@@ -20,6 +20,8 @@ interface Search {
   lockedFileCount: number;
   responseCount: number;
   searchText: string;
+  startedAt: string;
+  endedAt?: string;
   state: string;
   [key: string]: any;
 }

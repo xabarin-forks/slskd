@@ -9,8 +9,10 @@ interface Search {
   state: string;
   searchText: string;
   fileCount: number;
+  isComplete: boolean;
   lockedFileCount: number;
   responseCount: number;
+  startedAt: string;
   endedAt?: string;
   [key: string]: any;
 }

@@ -86,7 +86,7 @@ const System: React.FC<SystemProps> = ({ options = {}, state = {}, theme }) => {
               )
             }
           >
-            <Icon name="share external" />
+            <Icon name={"share external" as any} />
           </Switch>
           Shares
         </Menu.Item>

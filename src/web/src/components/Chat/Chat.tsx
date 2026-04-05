@@ -25,7 +25,7 @@ interface ChatMessage {
 interface Conversation {
   username: string;
   hasUnAcknowledgedMessages?: boolean;
-  messages?: ChatMessage[];
+  messages?: any[];
   [key: string]: any;
 }
 

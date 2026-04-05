@@ -19,6 +19,13 @@ interface Server {
 
 interface Search {
   id: string;
+  fileCount: number;
+  isComplete: boolean;
+  lockedFileCount: number;
+  responseCount: number;
+  searchText: string;
+  startedAt: string;
+  endedAt?: string;
   state: string;
   [key: string]: any;
 }
@@ -36,7 +43,7 @@ const Searches: React.FC<SearchesProps> = ({ server } = {}) => {
   const [stopping, setStopping] = useState(false);
   const [creating, setCreating] = useState(false);
 
-  const inputRef = useRef<any>();
+  const inputRef = useRef<any>(null);
 
   const { id: searchId } = useParams();
   const navigateTo = useNavigate();
@@ -237,7 +244,7 @@ const Searches: React.FC<SearchesProps> = ({ server } = {}) => {
               <Button
                 disabled={creating || !server?.isConnected}
                 icon="plus"
-                onClick={create}
+                onClick={() => create()}
               />
               <Button
                 disabled={creating || !server?.isConnected}

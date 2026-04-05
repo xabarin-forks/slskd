@@ -10,6 +10,7 @@ import { Divider } from 'semantic-ui-react';
 interface ShareEntry {
   host: string;
   isExcluded: boolean;
+  localPath: string;
   [key: string]: any;
 }
 

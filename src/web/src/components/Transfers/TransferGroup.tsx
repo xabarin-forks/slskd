@@ -10,6 +10,9 @@ interface TransferFile {
   size: number;
   username: string;
   state: string;
+  bytesTransferred: number;
+  direction: string;
+  percentComplete: number;
   [key: string]: any;
 }
 

@@ -5,8 +5,13 @@ import { Button, Header, Icon, Segment } from 'semantic-ui-react';
 
 interface Search {
   id: string;
+  fileCount: number;
   isComplete: boolean;
+  lockedFileCount: number;
+  responseCount: number;
   searchText: string;
+  startedAt: string;
+  endedAt?: string;
   state: string;
   [key: string]: any;
 }

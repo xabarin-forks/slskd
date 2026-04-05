@@ -115,7 +115,7 @@ const FileList: React.FC<FileListProps> = ({
                         {formatBytes(f.size)}
                       </Table.Cell>
                       <Table.Cell className="filelist-attributes">
-                        {formatAttributes(f)}
+                        {formatAttributes(f as any)}
                       </Table.Cell>
                       <Table.Cell className="filelist-length">
                         {formatSeconds(f.length)}

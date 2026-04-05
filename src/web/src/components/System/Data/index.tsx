@@ -16,7 +16,11 @@ const clear = async ({ direction, setState }: ClearParams) => {
   toast.success(`Completed ${direction}s cleared!`);
 };
 
-const Data: React.FC = () => {
+interface DataProps {
+  theme?: string;
+}
+
+const Data: React.FC<DataProps> = () => {
   const [up, setUp] = useState(false);
   const [down, setDown] = useState(false);
 

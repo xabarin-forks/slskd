@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Frontend migrated to Vite** from CRA/Craco — build time reduced from ~30s to ~3.5s
 - **React upgraded from 16.8 to 18** — uses createRoot API, concurrent rendering ready
 - **React Router upgraded from v5 to v6** — Routes/element pattern, useNavigate/useParams hooks
+- **Full TypeScript migration** of the frontend — all 78 .js/.jsx files converted to .ts/.tsx with typed props, state, and API interfaces
 - **yaml upgraded from v1 to v2** (Vite peer dependency)
 - Backend migrated from .NET 8 to .NET 10
 - Split `Program.cs` (1,691 lines) and `Application.cs` (1,977 lines) into focused partial class files for maintainability

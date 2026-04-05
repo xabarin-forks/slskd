@@ -11,7 +11,7 @@ Run `beans prime` before anything else
 slskd is a modern web-based client for the Soulseek file-sharing network, built as a daemon with a REST API and React frontend. Licensed AGPL-3.0-only.
 
 - **Backend:** C# / ASP.NET Core targeting .NET 10.0
-- **Frontend:** React 18 with Semantic UI, built via Vite
+- **Frontend:** React 18 with TypeScript, Semantic UI, built via Vite
 - **Database:** SQLite with Entity Framework Core + Dapper
 - **Soulseek protocol:** via the `Soulseek` NuGet package (v9.0.0)
 
